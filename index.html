@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Video Call App</title>
+
+    <!-- PeerJS Library -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+    <style>
+        video {
+            width: 300px;
+            margin: 10px;
+            border: 2px solid black;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Simple Video Call</h2>
+
+<p>Your ID: <span id="myId"></span></p>
+
+<input type="text" id="remoteId" placeholder="Enter Friend ID">
+<button onclick="callUser()">Call</button>
+
+<br><br>
+
+<video id="localVideo" autoplay muted></video>
+<video id="remoteVideo" autoplay></video>
+
+<script>
+
+// STEP 1: Get video elements
+let localVideo = document.getElementById("localVideo");
+let remoteVideo = document.getElementById("remoteVideo");
+
+// STEP 2: Create Peer connection
+let peer = new Peer();
+
+// STEP 3: Show your ID
+peer.on("open", id => {
+    document.getElementById("myId").innerText = id;
+});
+
+// STEP 4: Access camera & mic
+let localStream;
+
+navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: true
+}).then(stream => {
+
+    localStream = stream;
+
+    // Show your video
+    localVideo.srcObject = stream;
+
+    // STEP 5: Answer incoming call
+    peer.on("call", call => {
+        call.answer(stream);
+
+        call.on("stream", remoteStream => {
+            remoteVideo.srcObject = remoteStream;
+        });
+    });
+});
+
+// STEP 6: Call other user
+function callUser() {
+    let remoteId = document.getElementById("remoteId").value;
+
+    let call = peer.call(remoteId, localStream);
+
+    call.on("stream", remoteStream => {
+        remoteVideo.srcObject = remoteStream;
+    });
+}
+
+</script>
+
+</body>
+</html>
